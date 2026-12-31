@@ -4,7 +4,7 @@ using CryptoExchange.Net.Objects.Options;
 namespace OneTrading.Net.Objects.Options;
 
 /// <summary>
-/// Configures the One Trading REST client and its public exchange API.
+/// Configures the One Trading REST client and its exchange API.
 /// </summary>
 public sealed class OneTradingRestOptions : RestExchangeOptions<OneTradingEnvironment, HMACCredential>
 {

@@ -13,10 +13,10 @@ internal sealed class OneTradingSubscription : Subscription
     private readonly OneTradingSocketChannel _channel;
 
     /// <summary>
-    /// Creates a public channel subscription with its instrument-specific routes.
+    /// Creates a channel subscription and requests a fresh login on private connections.
     /// </summary>
-    internal OneTradingSubscription(ILogger logger, string name, string[]? symbols, MessageRouter router)
-        : base(logger, authenticated: false)
+    internal OneTradingSubscription(ILogger logger, string name, string[]? symbols, MessageRouter router, bool authenticated = false)
+        : base(logger, authenticated)
     {
         _channel = new OneTradingSocketChannel(name, symbols);
         IndividualSubscriptionCount = symbols?.Length ?? 1;

@@ -1,12 +1,13 @@
 using CryptoExchange.Net.Authentication;
 using CryptoExchange.Net.Interfaces.Clients;
 using CryptoExchange.Net.Objects;
+using OneTrading.Net.Enums;
 using OneTrading.Net.Objects.Models;
 
 namespace OneTrading.Net.Interfaces.Clients;
 
 /// <summary>
-/// Queries One Trading's public spot and futures market data.
+/// Queries One Trading market data and provides authenticated trading operations.
 /// </summary>
 public interface IOneTradingRestClientExchangeApi : IRestApiClient<HMACCredential>
 {
@@ -42,4 +43,55 @@ public interface IOneTradingRestClientExchangeApi : IRestApiClient<HMACCredentia
     /// for the specified market.
     /// </summary>
     Task<HttpResult<OneTradingTicker>> GetTickerAsync(string symbol, CancellationToken ct = default);
+
+    /// <summary>
+    /// Gets the <see href="https://docs.onetrading.com/docs/exchange/rest/futures/current-funding-rate">preliminary rates</see> for active futures.
+    /// </summary>
+    Task<HttpResult<OneTradingFundingRate[]>> GetFundingRatesAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Gets the <see href="https://docs.onetrading.com/docs/exchange/rest/futures/funding-schedule">funding schedules</see> for all futures.
+    /// </summary>
+    Task<HttpResult<OneTradingFundingCalendar[]>> GetFundingSchedulesAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// <see href="https://docs.onetrading.com/docs/exchange/rest/trading/balances">Reads wallet balances and margin totals</see>.
+    /// </summary>
+    Task<HttpResult<OneTradingAccount>> GetBalancesAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// <see href="https://docs.onetrading.com/docs/exchange/rest/trading/fees">Reads effective fees by product</see>.
+    /// </summary>
+    Task<HttpResult<OneTradingFees>> GetFeesAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// <see href="https://docs.onetrading.com/docs/exchange/rest/trading/get-orders">Reads one page of open orders without fills</see>.
+    /// </summary>
+    Task<HttpResult<OneTradingOrderPage>> GetOpenOrdersAsync(string? symbol = null, string? cursor = null, CancellationToken ct = default);
+
+    /// <summary>
+    /// <see href="https://docs.onetrading.com/docs/exchange/rest/trading/get-order-by-order-id">Looks up recent order activity by exchange ID</see>.
+    /// </summary>
+    Task<HttpResult<OneTradingOrderDetails>> GetOrderAsync(string orderId, CancellationToken ct = default);
+
+    /// <summary>
+    /// <see href="https://docs.onetrading.com/docs/exchange/rest/trading/get-order-by-client-id">Looks up recent order activity by client ID</see>.
+    /// </summary>
+    Task<HttpResult<OneTradingOrderDetails>> GetOrderByClientIdAsync(string clientOrderId, CancellationToken ct = default);
+
+    /// <summary>
+    /// <see href="https://docs.onetrading.com/docs/exchange/rest/trading/get-trades-for-order">Reads all executions for an order</see>.
+    /// </summary>
+    Task<HttpResult<OneTradingOrderTrades>> GetOrderTradesAsync(string orderId, CancellationToken ct = default);
+
+    /// <summary>
+    /// <see href="https://docs.onetrading.com/docs/exchange/rest/trading/create-order">Places a limit order with an optional UUID v4 client ID</see>.
+    /// </summary>
+    Task<HttpResult<OneTradingOrderAcknowledgement>> PlaceLimitOrderAsync(string symbol, OneTradingOrderSide side,
+        decimal quantity, decimal price, OneTradingTimeInForce timeInForce, string? clientOrderId = null, CancellationToken ct = default);
+
+    /// <summary>
+    /// <see href="https://docs.onetrading.com/docs/exchange/rest/trading/cancel-order-by-order-id">Requests cancellation on the specified instrument</see>.
+    /// </summary>
+    Task<HttpResult<OneTradingOrderAcknowledgement>> CancelOrderAsync(string symbol, string orderId, CancellationToken ct = default);
 }

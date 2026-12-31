@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace OneTrading.Net.Converters;
 
 /// <summary>
-/// Supplies generated JSON metadata for the public REST responses.
+/// Supplies generated JSON metadata for REST requests and responses.
 /// </summary>
 [JsonSerializable(typeof(OneTradingServerTime))]
 [JsonSerializable(typeof(OneTradingCurrency[]))]
@@ -12,5 +12,14 @@ namespace OneTrading.Net.Converters;
 [JsonSerializable(typeof(OneTradingOrderBook))]
 [JsonSerializable(typeof(OneTradingTicker))]
 [JsonSerializable(typeof(OneTradingTicker[]))]
+[JsonSerializable(typeof(OneTradingFundingRate[]))]
+[JsonSerializable(typeof(OneTradingFundingCalendar[]))]
+[JsonSerializable(typeof(CryptoExchange.Net.Objects.Parameters))]
+[JsonSerializable(typeof(OneTradingAccount))]
+[JsonSerializable(typeof(OneTradingFees))]
+[JsonSerializable(typeof(OneTradingOrderPage))]
+[JsonSerializable(typeof(OneTradingOrderDetails))]
+[JsonSerializable(typeof(OneTradingOrderTrades))]
+[JsonSerializable(typeof(OneTradingOrderAcknowledgement))]
 internal sealed partial class OneTradingRestSerializerContext : JsonSerializerContext
 { }

@@ -14,5 +14,9 @@ namespace OneTrading.Net.Converters;
 [JsonSerializable(typeof(OneTradingSocketUpdate<OneTradingBookTicker>))]
 [JsonSerializable(typeof(OneTradingSocketUpdate<OneTradingMarkPrice>))]
 [JsonSerializable(typeof(OneTradingTradeHistory))]
+[JsonSerializable(typeof(Dictionary<string, string>))]
+[JsonSerializable(typeof(OneTradingOrderUpdate))]
+[JsonSerializable(typeof(OneTradingAccountUpdate))]
+[JsonSerializable(typeof(OneTradingDepth))]
 internal sealed partial class OneTradingSocketSerializerContext : JsonSerializerContext
 { }

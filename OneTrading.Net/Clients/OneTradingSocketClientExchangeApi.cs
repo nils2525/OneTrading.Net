@@ -28,6 +28,8 @@ internal sealed class OneTradingSocketClientExchangeApi : SocketApiClient<OneTra
     private const string Book = "BOOK_TICKER";
     private const string BookSnapshot = "BOOK_TICKER_SNAPSHOT";
     private const string Mark = "MARK_PRICE";
+    private const string Trading = "TRADING";
+    private const string Depth = "ORDER_BOOK";
     #endregion
 
     #region Properties
@@ -137,6 +139,41 @@ internal sealed class OneTradingSocketClientExchangeApi : SocketApiClient<OneTra
             "MARK_PRICE_UPDATE", (_, received, original, message) =>
                 Publish(handler, Mark, message.Symbol, message.Data, received, original, message.Timestamp, SocketUpdateType.Update));
         return SubscribeAsync(new OneTradingSubscription(_logger, Mark, null, router), ct);
+    }
+
+    /// <inheritdoc />
+    public Task<WebSocketResult<UpdateSubscription>> SubscribeToOrderBookUpdatesAsync(string symbol,
+        Action<DataEvent<OneTradingDepth>> handler, CancellationToken ct = default)
+    {
+        var codes = GetInstrumentCodes([symbol]);
+        var router = MessageRouter.CreateForEvent<OneTradingDepth>(["ORDER_BOOK_SNAPSHOT", "ORDER_BOOK_UPDATE"], codes,
+            (_, received, original, message) => Publish(handler, Depth, message.Symbol, message, received, original,
+                message.Timestamp, message.Type == "ORDER_BOOK_SNAPSHOT" ? SocketUpdateType.Snapshot : SocketUpdateType.Update));
+        return SubscribeAsync(new OneTradingSubscription(_logger, Depth, codes, router), ct);
+    }
+
+    /// <inheritdoc />
+    public Task<WebSocketResult<UpdateSubscription>> SubscribeToTradingUpdatesAsync(Action<DataEvent<OneTradingOrderUpdate>> orders,
+        Action<DataEvent<OneTradingAccountUpdate>> account, CancellationToken ct = default)
+    {
+        var router = MessageRouter.Create(
+            MessageRoute.CreateForEvent<OneTradingOrderUpdate>("ORDER", (_, received, original, message) =>
+                Publish(orders, Trading, message.Symbol, message, received, original, message.Timestamp, SocketUpdateType.Update)),
+            MessageRoute.CreateForEvent<OneTradingAccountUpdate>("MARGIN_UPDATE", OnAccount),
+            MessageRoute.CreateForEvent<OneTradingAccountUpdate>("SETTLEMENT", OnAccount),
+            MessageRoute.CreateForEvent<OneTradingAccountUpdate>("FUNDING_PAYMENT", OnAccount),
+            MessageRoute.CreateForEvent<OneTradingAccountUpdate>("BALANCE_ADJUSTMENT", OnAccount));
+        return SubscribeAsync(new OneTradingSubscription(_logger, Trading, null, router, authenticated: true), ct);
+
+        CallResult OnAccount(SocketConnection connection, DateTime received, string? original, OneTradingAccountUpdate message)
+        {
+            var update = new DataEvent<OneTradingAccountUpdate>(OneTradingExchange.ExchangeName, message, received, original)
+                .WithStreamId(Trading).WithUpdateType(SocketUpdateType.Update);
+            if (message.Timestamp is { } timestamp)
+                update.WithDataTimestamp(timestamp, GetTimeOffset());
+            account(update);
+            return CallResult.Ok();
+        }
     }
     #endregion
 }

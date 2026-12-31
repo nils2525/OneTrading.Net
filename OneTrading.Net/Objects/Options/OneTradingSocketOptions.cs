@@ -4,7 +4,7 @@ using CryptoExchange.Net.Objects.Options;
 namespace OneTrading.Net.Objects.Options;
 
 /// <summary>
-/// Configures the One Trading public market data socket.
+/// Configures the One Trading market data and trading socket.
 /// </summary>
 public sealed class OneTradingSocketOptions : SocketExchangeOptions<OneTradingEnvironment, HMACCredential>
 {

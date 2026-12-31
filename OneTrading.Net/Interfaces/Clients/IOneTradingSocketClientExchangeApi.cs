@@ -3,6 +3,7 @@ using CryptoExchange.Net.Interfaces.Clients;
 using CryptoExchange.Net.Objects;
 using CryptoExchange.Net.Objects.Sockets;
 using OneTrading.Net.Objects.Models;
+using OneTrading.Net.Objects.Socket;
 
 namespace OneTrading.Net.Interfaces.Clients;
 
@@ -32,4 +33,18 @@ public interface IOneTradingSocketClientExchangeApi : ISocketApiClient<HMACCrede
     /// </summary>
     Task<WebSocketResult<UpdateSubscription>> SubscribeToMarkPriceUpdatesAsync(Action<DataEvent<OneTradingMarkPrice>> handler,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Subscribes to the <see href="https://docs.onetrading.com/docs/exchange/websocket/order-book/subscribe-order-book">order book</see>
+    /// and its <see href="https://docs.onetrading.com/docs/exchange/websocket/order-book/order-book-updates">incremental updates</see>.
+    /// </summary>
+    Task<WebSocketResult<UpdateSubscription>> SubscribeToOrderBookUpdatesAsync(string symbol, Action<DataEvent<OneTradingDepth>> handler,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Subscribes to <see href="https://docs.onetrading.com/docs/exchange/websocket/trading/subscribe-trading">TRADING</see>
+    /// for account-wide <see href="https://docs.onetrading.com/docs/exchange/websocket/trading/trading-events">orders and balance changes</see>.
+    /// </summary>
+    Task<WebSocketResult<UpdateSubscription>> SubscribeToTradingUpdatesAsync(Action<DataEvent<OneTradingOrderUpdate>> orders,
+        Action<DataEvent<OneTradingAccountUpdate>> account, CancellationToken ct = default);
 }

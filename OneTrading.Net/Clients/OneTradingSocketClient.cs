@@ -8,7 +8,7 @@ using OneTrading.Net.Objects.Options;
 namespace OneTrading.Net.Clients;
 
 /// <summary>
-/// Streams public market data from <see href="https://docs.onetrading.com/docs/exchange/websocket">One Trading</see>.
+/// Streams market data and account events from <see href="https://docs.onetrading.com/docs/exchange/websocket">One Trading</see>.
 /// </summary>
 public sealed class OneTradingSocketClient : BaseSocketClient<OneTradingEnvironment, HMACCredential>, IOneTradingSocketClient
 {

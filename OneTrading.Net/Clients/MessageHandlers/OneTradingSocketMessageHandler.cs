@@ -25,6 +25,12 @@ internal sealed class OneTradingSocketMessageHandler : JsonSocketMessageHandler
     [
         new()
         {
+            // Order events have a deprecated type. Account events still need their specific type.
+            Fields = [new PropertyFieldReference("event").WithEqualConstraint("ORDER")],
+            StaticIdentifier = "ORDER"
+        },
+        new()
+        {
             Fields = [new PropertyFieldReference("type")],
             TypeIdentifierCallback = static value => value.FieldValue("type")!
         },
@@ -45,6 +51,7 @@ internal sealed class OneTradingSocketMessageHandler : JsonSocketMessageHandler
     {
         AddTopicMapping<OneTradingTradeHistory>(static message => message.Symbol);
         AddTopicMapping<OneTradingTrade>(static message => message.Symbol);
+        AddTopicMapping<OneTradingDepth>(static message => message.Symbol);
         AddTopicMapping<OneTradingSocketUpdate<OneTradingBookTicker>>(static message => message.Symbol);
     }
 }

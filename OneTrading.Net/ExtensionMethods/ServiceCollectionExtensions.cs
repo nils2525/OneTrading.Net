@@ -8,7 +8,7 @@ using OneTrading.Net.Objects.Options;
 namespace Microsoft.Extensions.DependencyInjection;
 
 /// <summary>
-/// Registers native One Trading public market data clients.
+/// Registers native One Trading market data and trading clients.
 /// </summary>
 public static class OneTradingServiceCollectionExtensions
 {

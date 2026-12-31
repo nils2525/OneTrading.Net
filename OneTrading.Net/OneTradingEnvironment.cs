@@ -18,7 +18,7 @@ public sealed class OneTradingEnvironment : TradeEnvironment
     public string RestBaseAddress { get; }
 
     /// <summary>
-    /// Gets the shared streaming URL for public channels.
+    /// Gets the shared streaming URL for public and private channels.
     /// </summary>
     public string SocketBaseAddress { get; }
 

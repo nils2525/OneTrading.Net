@@ -7,9 +7,11 @@ using CryptoExchange.Net.Objects.Errors;
 using CryptoExchange.Net.SharedApis;
 using Microsoft.Extensions.Logging;
 using OneTrading.Net.Clients.MessageHandlers;
+using OneTrading.Net.Enums;
 using OneTrading.Net.Interfaces.Clients;
 using OneTrading.Net.Objects.Models;
 using OneTrading.Net.Objects.Options;
+using System.Globalization;
 
 namespace OneTrading.Net.Clients;
 
@@ -20,6 +22,8 @@ internal sealed class OneTradingRestClientExchangeApi : RestApiClient<OneTrading
     #region Statics
     private static readonly RequestDefinitionCache Definitions = new();
     private const string MarketTickerPath = "/v1/market-ticker";
+    private const string OrdersPath = "/v1/account/orders";
+    private const string DecimalFormat = "0.############################";
     #endregion
 
     #region Properties
@@ -44,6 +48,17 @@ internal sealed class OneTradingRestClientExchangeApi : RestApiClient<OneTrading
     {
         var request = Definitions.GetOrCreate(HttpMethod.Get, BaseAddress, path, OneTradingExchange.RateLimiter.Rest,
             preventCaching: true, cacheDefinition: !dynamicPath);
+        return SendAsync<T>(request, parameters, ct);
+    }
+
+    private Task<HttpResult<T>> AccountRequestAsync<T>(HttpMethod method, string path, CancellationToken ct,
+        Parameters? parameters = null, bool dynamicPath = false)
+    {
+        // Cancellation is exempt from the account request budget and must not queue behind reads.
+        var request = Definitions.GetOrCreate(method, BaseAddress, path, OneTradingExchange.RateLimiter.Account,
+            weight: method == HttpMethod.Delete ? 0 : 1, authenticated: true,
+            parameterPosition: method == HttpMethod.Post ? HttpMethodParameterPosition.InBody : HttpMethodParameterPosition.InUri,
+            preventCaching: true, preventRequestCoalescing: true, cacheDefinition: !dynamicPath);
         return SendAsync<T>(request, parameters, ct);
     }
 
@@ -95,5 +110,70 @@ internal sealed class OneTradingRestClientExchangeApi : RestApiClient<OneTrading
     /// <inheritdoc />
     public Task<HttpResult<OneTradingTicker>> GetTickerAsync(string symbol, CancellationToken ct = default)
         => GetAsync<OneTradingTicker>($"{MarketTickerPath}/{Uri.EscapeDataString(symbol)}", ct, dynamicPath: true);
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingFundingRate[]>> GetFundingRatesAsync(CancellationToken ct = default)
+        => GetAsync<OneTradingFundingRate[]>("/v1/funding-rate", ct);
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingFundingCalendar[]>> GetFundingSchedulesAsync(CancellationToken ct = default)
+        => GetAsync<OneTradingFundingCalendar[]>("/v1/funding-rate/schedule", ct);
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingAccount>> GetBalancesAsync(CancellationToken ct = default)
+        => AccountRequestAsync<OneTradingAccount>(HttpMethod.Get, "/v1/account/balances", ct);
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingFees>> GetFeesAsync(CancellationToken ct = default)
+        => AccountRequestAsync<OneTradingFees>(HttpMethod.Get, "/v1/account/fees", ct);
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingOrderPage>> GetOpenOrdersAsync(string? symbol = null, string? cursor = null, CancellationToken ct = default)
+    {
+        var parameters = new Parameters(ParameterSerializationSettings.Default)
+        {
+            { "instrument_code", symbol },
+            { "with_just_orders", "true" },
+            { "cursor", cursor }
+        };
+        return AccountRequestAsync<OneTradingOrderPage>(HttpMethod.Get, OrdersPath, ct, parameters);
+    }
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingOrderDetails>> GetOrderAsync(string orderId, CancellationToken ct = default)
+        => AccountRequestAsync<OneTradingOrderDetails>(HttpMethod.Get, $"{OrdersPath}/{Uri.EscapeDataString(orderId)}", ct, dynamicPath: true);
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingOrderDetails>> GetOrderByClientIdAsync(string clientOrderId, CancellationToken ct = default)
+        => AccountRequestAsync<OneTradingOrderDetails>(HttpMethod.Get, $"{OrdersPath}/client/{Uri.EscapeDataString(clientOrderId)}", ct, dynamicPath: true);
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingOrderTrades>> GetOrderTradesAsync(string orderId, CancellationToken ct = default)
+        => AccountRequestAsync<OneTradingOrderTrades>(HttpMethod.Get, $"{OrdersPath}/{Uri.EscapeDataString(orderId)}/trades", ct, dynamicPath: true);
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingOrderAcknowledgement>> PlaceLimitOrderAsync(string symbol, OneTradingOrderSide side,
+        decimal quantity, decimal price, OneTradingTimeInForce timeInForce, string? clientOrderId = null, CancellationToken ct = default)
+    {
+        // Avoid trailing zeros beyond the market's allowed scale and scientific notation for small quantities.
+        var parameters = new Parameters(ParameterSerializationSettings.Default)
+        {
+            { "instrument_code", symbol },
+            { "type", "LIMIT" },
+            { "side", side },
+            { "amount", quantity.ToString(DecimalFormat, CultureInfo.InvariantCulture) },
+            { "price", price.ToString(DecimalFormat, CultureInfo.InvariantCulture) },
+            { "time_in_force", timeInForce },
+            { "client_id", clientOrderId }
+        };
+        return AccountRequestAsync<OneTradingOrderAcknowledgement>(HttpMethod.Post, OrdersPath, ct, parameters);
+    }
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingOrderAcknowledgement>> CancelOrderAsync(string symbol, string orderId, CancellationToken ct = default)
+    {
+        var parameters = new Parameters(ParameterSerializationSettings.Default) { { "instrument_code", symbol } };
+        return AccountRequestAsync<OneTradingOrderAcknowledgement>(HttpMethod.Delete, $"{OrdersPath}/{Guid.Parse(orderId):D}", ct, parameters, dynamicPath: true);
+    }
     #endregion
 }
