@@ -19,6 +19,10 @@ namespace OneTrading.Net.Converters;
 [JsonSerializable(typeof(OneTradingFees))]
 [JsonSerializable(typeof(OneTradingOrderPage))]
 [JsonSerializable(typeof(OneTradingOrderDetails))]
+[JsonSerializable(typeof(OneTradingPositions))]
+[JsonSerializable(typeof(OneTradingTransactionPage))]
+[JsonSerializable(typeof(OneTradingTradePage))]
+[JsonSerializable(typeof(OneTradingFundingPaymentPage))]
 [JsonSerializable(typeof(OneTradingOrderTrades))]
 [JsonSerializable(typeof(OneTradingOrderAcknowledgement))]
 internal sealed partial class OneTradingRestSerializerContext : JsonSerializerContext

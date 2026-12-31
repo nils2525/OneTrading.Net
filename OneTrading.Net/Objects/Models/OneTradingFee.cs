@@ -16,6 +16,12 @@ public sealed record OneTradingFee
     public required decimal Amount { get; init; }
 
     /// <summary>
+    /// [<c>fee_amount_position</c>] Gets the fee allocated to the requested position.
+    /// </summary>
+    [JsonPropertyName("fee_amount_position")]
+    public decimal? PositionAmount { get; init; }
+
+    /// <summary>
     /// [<c>fee_currency</c>] Identifies the charged currency.
     /// </summary>
     [JsonPropertyName("fee_currency")]

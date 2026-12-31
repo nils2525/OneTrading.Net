@@ -179,6 +179,24 @@ public sealed record OneTradingOrderUpdate
     public decimal? OpenPosition { get; init; }
 
     /// <summary>
+    /// [<c>position_id</c>] Identifies the futures position touched by the execution.
+    /// </summary>
+    [JsonPropertyName("position_id")]
+    public string? PositionId { get; init; }
+
+    /// <summary>
+    /// [<c>position_update_sequence</c>] Gets the revision within this position.
+    /// </summary>
+    [JsonPropertyName("position_update_sequence")]
+    public long? PositionSequence { get; init; }
+
+    /// <summary>
+    /// [<c>total_profit</c>] Gets cumulative position profit.
+    /// </summary>
+    [JsonPropertyName("total_profit")]
+    public decimal? TotalProfit { get; init; }
+
+    /// <summary>
     /// [<c>liquidation</c>] Identifies a liquidation order when present.
     /// </summary>
     [JsonPropertyName("liquidation")]

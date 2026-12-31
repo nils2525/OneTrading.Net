@@ -44,6 +44,9 @@ internal sealed class OneTradingRestClientExchangeApi : RestApiClient<OneTrading
     #endregion
 
     #region Methods
+    private static string FormatTime(DateTime time)
+        => time.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.ffffff'Z'", CultureInfo.InvariantCulture);
+
     private Task<HttpResult<T>> GetAsync<T>(string path, CancellationToken ct, Parameters? parameters = null, bool dynamicPath = false)
     {
         var request = Definitions.GetOrCreate(HttpMethod.Get, BaseAddress, path, OneTradingExchange.RateLimiter.Rest,
@@ -122,6 +125,52 @@ internal sealed class OneTradingRestClientExchangeApi : RestApiClient<OneTrading
     /// <inheritdoc />
     public Task<HttpResult<OneTradingAccount>> GetBalancesAsync(CancellationToken ct = default)
         => AccountRequestAsync<OneTradingAccount>(HttpMethod.Get, "/v1/account/balances", ct);
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingPositions>> GetOpenPositionsAsync(CancellationToken ct = default)
+        => AccountRequestAsync<OneTradingPositions>(HttpMethod.Get, "/v1/account/futures/positions", ct);
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingTransactionPage>> GetTransactionsAsync(string? cursor = null, CancellationToken ct = default)
+        => AccountRequestAsync<OneTradingTransactionPage>(HttpMethod.Get, "/v1/account/transactions", ct,
+            new Parameters(ParameterSerializationSettings.Default)
+            {
+                { "limit", "1000" },
+                { "cursor", cursor }
+            });
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingTradePage>> GetAccountTradesAsync(DateTime from, DateTime to, string? cursor = null, CancellationToken ct = default)
+        => AccountRequestAsync<OneTradingTradePage>(HttpMethod.Get, "/v1/account/trades", ct,
+            new Parameters(ParameterSerializationSettings.Default)
+            {
+                { "from", FormatTime(from) },
+                { "to", FormatTime(to) },
+                { "order", "ASC" },
+                { "max_page_size", "100" },
+                { "cursor", cursor }
+            });
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingTradePage>> GetPositionTradesAsync(string positionId, string? cursor = null, CancellationToken ct = default)
+        => AccountRequestAsync<OneTradingTradePage>(HttpMethod.Get, $"/v1/account/futures/positions/{Uri.EscapeDataString(positionId)}/trades", ct,
+            new Parameters(ParameterSerializationSettings.Default)
+            {
+                { "order", "ASC" },
+                { "limit", "100" },
+                { "cursor", cursor }
+            }, dynamicPath: true);
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingFundingPaymentPage>> GetFundingPaymentsAsync(DateTime from, DateTime to, string? cursor = null, CancellationToken ct = default)
+        => AccountRequestAsync<OneTradingFundingPaymentPage>(HttpMethod.Get, "/v1/account/futures/funding-payments", ct,
+            new Parameters(ParameterSerializationSettings.Default)
+            {
+                { "from", FormatTime(from) },
+                { "to", FormatTime(to) },
+                { "limit", "200" },
+                { "cursor", cursor }
+            });
 
     /// <inheritdoc />
     public Task<HttpResult<OneTradingFees>> GetFeesAsync(CancellationToken ct = default)

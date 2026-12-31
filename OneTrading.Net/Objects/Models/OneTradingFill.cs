@@ -38,7 +38,27 @@ public sealed record OneTradingFill
     /// [<c>side</c>] Gets the user's order direction.
     /// </summary>
     [JsonPropertyName("side")]
-    public required OneTradingOrderSide Side { get; init; }
+    public string RawSide { get; init; } = null!;
+
+    /// <summary>
+    /// Gets the typed direction for known sides. History importers can inspect <see cref="RawSide"/> before mapping.
+    /// </summary>
+    [JsonIgnore]
+    public OneTradingOrderSide Side
+    {
+        get => RawSide switch
+        {
+            "BUY" => OneTradingOrderSide.Buy,
+            "SELL" => OneTradingOrderSide.Sell,
+            _ => throw new InvalidOperationException($"Unknown One Trading side '{RawSide}' on trade {TradeId}.")
+        };
+        init => RawSide = value switch
+        {
+            OneTradingOrderSide.Buy => "BUY",
+            OneTradingOrderSide.Sell => "SELL",
+            _ => throw new ArgumentOutOfRangeException(nameof(value))
+        };
+    }
 
     /// <summary>
     /// [<c>matched_as</c>] Gets the liquidity role.
@@ -57,6 +77,12 @@ public sealed record OneTradingFill
     /// </summary>
     [JsonPropertyName("filled_amount")]
     public required decimal FilledQuantity { get; init; }
+
+    /// <summary>
+    /// [<c>filled_amount_position</c>] Gets the quantity allocated to the requested position.
+    /// </summary>
+    [JsonPropertyName("filled_amount_position")]
+    public decimal? PositionQuantity { get; init; }
 
     /// <summary>
     /// [<c>price</c>] Gets the matching price.

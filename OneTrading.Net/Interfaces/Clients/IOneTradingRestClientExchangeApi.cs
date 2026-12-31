@@ -60,6 +60,31 @@ public interface IOneTradingRestClientExchangeApi : IRestApiClient<HMACCredentia
     Task<HttpResult<OneTradingAccount>> GetBalancesAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// <see href="https://docs.onetrading.com/docs/exchange/rest/futures/get-futures-open-positions">Reads all open futures positions</see>.
+    /// </summary>
+    Task<HttpResult<OneTradingPositions>> GetOpenPositionsAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Reads <see href="https://docs.onetrading.com/docs/exchange/rest/funding/get-transactions">wallet transactions by request time</see>.
+    /// </summary>
+    Task<HttpResult<OneTradingTransactionPage>> GetTransactionsAsync(string? cursor = null, CancellationToken ct = default);
+
+    /// <summary>
+    /// Reads <see href="https://docs.onetrading.com/docs/exchange/rest/trading/get-trades">executions in ascending order for up to 30 days, excluding the upper bound</see>.
+    /// </summary>
+    Task<HttpResult<OneTradingTradePage>> GetAccountTradesAsync(DateTime from, DateTime to, string? cursor = null, CancellationToken ct = default);
+
+    /// <summary>
+    /// Reads <see href="https://docs.onetrading.com/docs/exchange/rest/futures/position-trades">executions for one position in ascending order</see>.
+    /// </summary>
+    Task<HttpResult<OneTradingTradePage>> GetPositionTradesAsync(string positionId, string? cursor = null, CancellationToken ct = default);
+
+    /// <summary>
+    /// Reads <see href="https://docs.onetrading.com/docs/exchange/rest/futures/funding-payments">funding payments for up to 92 days, excluding the upper bound</see>.
+    /// </summary>
+    Task<HttpResult<OneTradingFundingPaymentPage>> GetFundingPaymentsAsync(DateTime from, DateTime to, string? cursor = null, CancellationToken ct = default);
+
+    /// <summary>
     /// <see href="https://docs.onetrading.com/docs/exchange/rest/trading/fees">Reads effective fees by product</see>.
     /// </summary>
     Task<HttpResult<OneTradingFees>> GetFeesAsync(CancellationToken ct = default);
