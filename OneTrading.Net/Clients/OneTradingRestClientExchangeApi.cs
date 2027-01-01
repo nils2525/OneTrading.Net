@@ -127,6 +127,24 @@ internal sealed class OneTradingRestClientExchangeApi : RestApiClient<OneTrading
         => AccountRequestAsync<OneTradingAccount>(HttpMethod.Get, "/v1/account/balances", ct);
 
     /// <inheritdoc />
+    public Task<HttpResult<OneTradingSubAccounts>> GetSubAccountsAsync(CancellationToken ct = default)
+        => AccountRequestAsync<OneTradingSubAccounts>(HttpMethod.Get, "/v1/subaccounts", ct);
+
+    /// <inheritdoc />
+    public Task<HttpResult<OneTradingTransferResult>> TransferSubAccountBalanceAsync(string sourceAccountId, string destinationAccountId,
+        string currency, decimal amount, CancellationToken ct = default)
+    {
+        var parameters = new Parameters(ParameterSerializationSettings.Default)
+        {
+            { "source_account_id", sourceAccountId },
+            { "destination_account_id", destinationAccountId },
+            { "currency", currency },
+            { "amount", amount.ToString(DecimalFormat, CultureInfo.InvariantCulture) }
+        };
+        return AccountRequestAsync<OneTradingTransferResult>(HttpMethod.Post, "/v1/subaccounts/transfers", ct, parameters);
+    }
+
+    /// <inheritdoc />
     public Task<HttpResult<OneTradingPositions>> GetOpenPositionsAsync(CancellationToken ct = default)
         => AccountRequestAsync<OneTradingPositions>(HttpMethod.Get, "/v1/account/futures/positions", ct);
 

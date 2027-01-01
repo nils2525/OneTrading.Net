@@ -60,6 +60,17 @@ public interface IOneTradingRestClientExchangeApi : IRestApiClient<HMACCredentia
     Task<HttpResult<OneTradingAccount>> GetBalancesAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// Lists the <see href="https://docs.onetrading.com/docs/exchange/rest/trading/subaccounts">holder and its accounts</see>.
+    /// </summary>
+    Task<HttpResult<OneTradingSubAccounts>> GetSubAccountsAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// <see href="https://docs.onetrading.com/docs/exchange/rest/funding/transfer-subaccount-balance">Transfers funds</see> between two accounts belonging to the authenticated holder.
+    /// </summary>
+    Task<HttpResult<OneTradingTransferResult>> TransferSubAccountBalanceAsync(string sourceAccountId, string destinationAccountId,
+        string currency, decimal amount, CancellationToken ct = default);
+
+    /// <summary>
     /// <see href="https://docs.onetrading.com/docs/exchange/rest/futures/get-futures-open-positions">Reads all open futures positions</see>.
     /// </summary>
     Task<HttpResult<OneTradingPositions>> GetOpenPositionsAsync(CancellationToken ct = default);

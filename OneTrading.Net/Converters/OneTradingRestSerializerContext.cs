@@ -16,6 +16,8 @@ namespace OneTrading.Net.Converters;
 [JsonSerializable(typeof(OneTradingFundingCalendar[]))]
 [JsonSerializable(typeof(CryptoExchange.Net.Objects.Parameters))]
 [JsonSerializable(typeof(OneTradingAccount))]
+[JsonSerializable(typeof(OneTradingSubAccounts))]
+[JsonSerializable(typeof(OneTradingTransferResult))]
 [JsonSerializable(typeof(OneTradingFees))]
 [JsonSerializable(typeof(OneTradingOrderPage))]
 [JsonSerializable(typeof(OneTradingOrderDetails))]
